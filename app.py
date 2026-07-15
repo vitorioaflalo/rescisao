@@ -36,6 +36,12 @@ if adicionar_salario_anterior:
 else:
     capital_salario_anterior = 0
 
+# Checkbox para inclusao do dinheiro guardado
+usar_dinheiro_guardado = st.sidebar.checkbox(
+    f"Incluir dinheiro guardado (R$ {dinheiro_guardado:.2f})", 
+    value=True
+)
+
 retirada_mensal = st.sidebar.slider(
     "Retirada Mensal Base (R$)",
     min_value=200, max_value=1500, step=50, value=1000
@@ -125,7 +131,8 @@ saldo_total_disponivel = rescisao_liquida + fgts_acumulado + multa_fgts
 
 # Motor de projecao financeira
 rendimento_decimal = rendimento_mensal_pct / 100
-saldo_atual = saldo_total_disponivel + dinheiro_guardado + capital_salario_anterior
+capital_guardado_aplicado = dinheiro_guardado if usar_dinheiro_guardado else 0
+saldo_atual = saldo_total_disponivel + capital_guardado_aplicado + capital_salario_anterior
 meses_proj = []
 mes = 1
 
@@ -160,7 +167,7 @@ df_simulacao = pd.DataFrame(meses_proj)
 # Interface
 col1, col2, col3 = st.columns(3)
 col1.metric("Rescisão Líquida + FGTS Recalculado", f"R$ {saldo_total_disponivel:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
-col2.metric("Capital Inicial Total", f"R$ {(saldo_total_disponivel + dinheiro_guardado + capital_salario_anterior):,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
+col2.metric("Capital Inicial Total", f"R$ {(saldo_total_disponivel + capital_guardado_aplicado + capital_salario_anterior):,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
 col3.metric("Meses de Sobrevivência", f"{len(df_simulacao)}")
 
 st.markdown("---")
